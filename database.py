@@ -39,6 +39,18 @@ def init_db():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS external_event_tracking (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            category TEXT NOT NULL CHECK (category IN ('local', 'global')),
+            registration_url TEXT NOT NULL,
+            visit_count INTEGER NOT NULL DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(title, category, registration_url)
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -105,8 +117,109 @@ def get_events():
         return [dict(row) for row in rows]
 
     finally:
-        conn.close()    
+        conn.close()   
+
+def track_event_visit(event_id):
+    conn = get_db_connection()
+
+    try:
+        event = conn.execute("""
+            SELECT registration_url
+            FROM events
+            WHERE id = ?
+        """, (event_id,)).fetchone()
+
+        if not event or not event["registration_url"]:
+            return None
+
+        conn.execute("""
+            UPDATE events
+            SET visit_count = visit_count + 1
+            WHERE id = ?
+        """, (event_id,))
+
+        conn.commit()
+
+        return event["registration_url"]
+
+    finally:
+        conn.close() 
+
+
+def register_external_event(title, category, registration_url):
+    conn = get_db_connection()
+
+    try:
+        conn.execute("""
+            INSERT INTO external_event_tracking (
+                title,
+                category,
+                registration_url
+            ) VALUES (?, ?, ?)
+            ON CONFLICT(title, category, registration_url)
+            DO NOTHING
+        """, (title, category, registration_url))
+
+        event = conn.execute("""
+            SELECT id, visit_count
+            FROM external_event_tracking
+            WHERE title = ?
+            AND category = ?
+            AND registration_url = ?
+        """, (title, category, registration_url)).fetchone()
+
+        conn.commit()
+
+        return dict(event)
+
+    finally:
+        conn.close()
+
+
+def track_external_event_visit(event_id):
+    conn = get_db_connection()
+
+    try:
+        event = conn.execute("""
+            SELECT registration_url
+            FROM external_event_tracking
+            WHERE id = ?
+        """, (event_id,)).fetchone()
+
+        if not event:
+            return None
+
+        conn.execute("""
+            UPDATE external_event_tracking
+            SET visit_count = visit_count + 1
+            WHERE id = ?
+        """, (event_id,))
+
+        conn.commit()
+
+        return event["registration_url"]
+
+    finally:
+        conn.close()
+
+def get_external_events():
+    conn = get_db_connection()
+
+    try:
+        rows = conn.execute("""
+            SELECT *
+            FROM external_event_tracking
+            ORDER BY visit_count DESC
+        """).fetchall()
+
+        return [dict(row) for row in rows]
+
+    finally:
+        conn.close()
 
 if __name__ == "__main__":
     init_db()
     print("Database initialized successfully.")
+
+
+    
