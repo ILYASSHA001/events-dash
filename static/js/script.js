@@ -2116,6 +2116,45 @@ function updateSeasonCallout(){
   if(picksEl) picksEl.innerHTML = SEASON_PICKS.map(seasonPickHtml).join('');
 }
 
+async function fetchNCSEvents() {
+    try {
+        const response = await fetch('/api/events');
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch NCS events');
+        }
+
+        const events = await response.json();
+
+        return events.map(event => ({
+            id: event.id,
+            t: event.title,
+            org: event.organiser,
+            w: new Date(event.start_date + 'T00:00:00')
+                .toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                }),
+            loc: event.country,
+            area: event.venue,
+            format: event.format,
+            topic: event.topic,
+            fee: event.fee,
+            b: event.description,
+            badge: event.badge,
+            url: event.registration_url,
+            contact: event.contact,
+            img: event.banner,
+            visit_count: event.visit_count
+        }));
+
+    } catch (error) {
+        console.error('NCS event fetch failed:', error);
+        return null;
+    }
+}
+/*
 function renderAll(d, prev){
   // The daily automation still writes the OLD schema (now/legend/last) until its prompt is
   // updated — if a live digest doc doesn't have the new ncs/local/global arrays, ignore it and
@@ -2128,6 +2167,31 @@ function renderAll(d, prev){
   // doesn't (and shouldn't) invent NCS-run events; that section waits on the Google Sheet.
   setTier('ncs', DATA.ncs); setTier('local', src.local); setTier('global', src.global);
   updateSeasonCallout();
+}*/
+async function renderAll(d, prev) {
+    const hasNewSchema = d && (
+        Array.isArray(d.local) || Array.isArray(d.global)
+    );
+
+    const src = hasNewSchema ? d : DATA;
+    PREV = hasNewSchema ? prev : null;
+
+    document.getElementById('refreshedAt').textContent =
+        new Date((src.date || DATA.date) + 'T00:00:00')
+            .toLocaleDateString('en-SG', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+
+    const ncsEvents = await fetchNCSEvents();
+
+    setTier('ncs', ncsEvents ?? DATA.ncs);
+    setTier('local', src.local);
+    setTier('global', src.global);
+
+    updateSeasonCallout();
+    renderAllEventsLanding();
 }
 
 function wireBackToTop(){
