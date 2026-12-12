@@ -108,5 +108,10 @@ def track_external_qr(event_id):
 def list_external_events():
     return jsonify(get_external_events())
 
+
+@app.route("/admin/analytics")
+def analytics():
+    return render_template("analytics.html")
+
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

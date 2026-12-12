@@ -186,3 +186,130 @@ button[type="submit"]:disabled {
     font-size: 26px;
   }
 }
+
+/* Admin navigation */
+
+.admin-nav {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 32px;
+}
+
+.admin-nav a {
+  padding: 12px 20px;
+  border-radius: 10px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.admin-nav a:hover {
+  background: var(--input);
+  color: var(--text);
+}
+
+.admin-nav a.active {
+  background: var(--primary-dark);
+  color: white;
+}
+
+/* Analytics page */
+
+.analytics-container {
+  max-width: 1100px;
+}
+
+.analytics-filters {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.analytics-filters input {
+  flex: 1;
+}
+
+.analytics-filters select {
+  width: 200px;
+}
+
+/* Analytics table */
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.analytics-table th {
+  background: var(--input);
+  color: var(--muted);
+  padding: 16px 20px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.analytics-table td {
+  padding: 18px 20px;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.analytics-table tbody tr:hover {
+  background: rgba(79, 140, 255, 0.06);
+}
+
+.analytics-table th:last-child,
+.analytics-table td:last-child {
+  text-align: right;
+}
+
+.analytics-table td:last-child {
+  font-weight: 700;
+}
+
+/* Category labels */
+
+.category-ncs {
+  color: #afcfff;
+}
+
+.category-local {
+  color: #86d7bb;
+}
+
+.category-global {
+  color: #c1b5ff;
+}
+
+/* Mobile layout */
+
+@media (max-width: 640px) {
+  .analytics-filters {
+    flex-direction: column;
+  }
+
+  .analytics-filters select {
+    width: 100%;
+  }
+}
+
+.analytics-table td[colspan="3"] {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 400;
+}
